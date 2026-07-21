@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="PaintShop - Tienda de pinturas con asistente virtual. Encuentra el color perfecto para tu hogar, calcula cantidades y recibe recomendaciones personalizadas.">
+<meta property="og:title" content="PaintShop - Tu tienda de pinturas">
+<meta property="og:description" content="Transforma tus espacios con color. Asistente virtual incluido.">
+<meta property="og:type" content="website">
+<title>🎨 PaintShop - Tu tienda de pinturas con asistente virtual</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+<style>
+  :root{
+    --primary:#e63946;
+    --primary-dark:#c1121f;
+    --secondary:#1d3557;
+    --secondary-light:#457b9d;
+    --accent:#f4a261;
+    --light:#f1faee;
+    --dark:#264653;
+    --success:#2a9d8f;
+    --success-dark:#21867a;
+    --warning:#e9c46a;
+    --shadow:0 8px 24px rgba(0,0,0,.12);
+    --shadow-lg:0 15px 40px rgba(0,0,0,.2);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+  body{background:linear-gradient(135deg,#fef9f3 0%,#e8f1f8 100%);min-height:100vh;color:var(--dark);line-height:1.5}
+  
+  /* ===== HEADER ===== */
+  header{
+    background:linear-gradient(135deg,var(--secondary),var(--dark));
+    color:white;padding:1rem 2rem;box-shadow:var(--shadow);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;
+    position:sticky;top:0;z-index:100
+  }
+  .logo{font-size:1.6rem;font-weight:bold;display:flex;align-items:center;gap:.5rem}
+  .logo span{font-size:2rem}
+  .logo small{font-size:.7rem;font-weight:normal;opacity:.8;display:block;margin-top:-3px}
+  nav ul{display:flex;list-style:none;gap:1rem;flex-wrap:wrap;align-items:center}
+  nav button{background:none;border:none;color:white;font-weight:500;cursor:pointer;padding:.5rem .8rem;border-radius:8px;transition:background .2s;font-size:.95rem}
+  nav button:hover,nav button:focus{background:rgba(255,255,255,.1);outline:none}
+  .cart-btn{
+    background:var(--primary)!important;padding:.6rem 1.1rem!important;border-radius:25px!important;
+    position:relative;font-weight:bold;display:flex;align-items:center;gap:.4rem
+  }
+  .cart-btn:hover{background:var(--primary-dark)!important}
+  .cart-btn.bounce{animation:bounce .5s}
+  @keyframes bounce{
+    0%,100%{transform:scale(1)}
+    30%{transform:scale(1.2)}
+    60%{transform:scale(.95)}
+  }
+  .cart-count{background:var(--accent);color:var(--dark);border-radius:50%;padding:2px 8px;font-size:.75rem;font-weight:bold;min-width:22px;text-align:center}
+  
+  /* ===== HERO ===== */
+  .hero{
+    text-align:center;padding:3rem 2rem;background:white;margin:2rem auto;max-width:1200px;
+    border-radius:20px;box-shadow:var(--shadow);position:relative;overflow:hidden
+  }
+  .hero::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:6px;
+    background:linear-gradient(90deg,var(--primary),var(--accent),var(--success),var(--secondary-light),var(--primary))
+  }
+  .hero h1{font-size:2.5rem;color:var(--secondary);margin-bottom:1rem}
+  .hero p{font-size:1.1rem;color:#555;max-width:700px;margin:0 auto}
+  
+  /* ===== CONTAINER ===== */
+  .container{max-width:1200px;margin:2rem auto;padding:0 1rem}
+  .section-title{font-size:1.8rem;color:var(--secondary);margin-bottom:1.5rem;display:flex;align-items:center;gap:.5rem}
+  
+  /* ===== BUSCADOR ===== */
+  .search-bar{
+    display:flex;gap:.5rem;margin-bottom:1rem;max-width:500px
+  }
+  .search-bar input{
+    flex:1;padding:.7rem 1rem;border:2px solid #e0e0e0;border-radius:25px;
+    font-size:.95rem;outline:none;transition:border-color .2s
+  }
+  .search-bar input:focus{border-color:var(--secondary)}
+  
+  /* ===== FILTROS ===== */
+  .filters{display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap}
+  .filter-btn{padding:.5rem 1rem;border:2px solid var(--secondary);background:white;color:var(--secondary);
+    border-radius:20px;cursor:pointer;font-weight:500;transition:all .2s;font-size:.9rem}
+  .filter-btn.active,.filter-btn:hover{background:var(--secondary);color:white}
+  .filter-btn:focus{outline:2px solid var(--accent);outline-offset:2px}
+  
+  /* ===== PRODUCTOS ===== */
+  .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.5rem}
+  .product{
+    background:white;border-radius:15px;overflow:hidden;box-shadow:var(--shadow);
+    transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column
+  }
+  .product:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+  .product-color{
+    height:140px;position:relative;display:flex;align-items:flex-end;justify-content:flex-start;
+    padding:1rem;overflow:hidden
+  }
+  .product-color::before{
+    content:'';position:absolute;top:0;left:0;right:0;bottom:0;
+    background:linear-gradient(135deg,rgba(255,255,255,.2) 0%,transparent 50%,rgba(0,0,0,.1) 100%)
+  }
+  .product-color::after{
+    content:'';position:absolute;bottom:-20px;right:-20px;width:100px;height:100px;
+    background:rgba(255,255,255,.15);border-radius:50%;filter:blur(10px)
+  }
+  .color-badge{
+    position:relative;z-index:1;background:rgba(255,255,255,.95);color:var(--dark);
+    padding:.3rem .7rem;border-radius:15px;font-size:.75rem;font-weight:bold;
+    box-shadow:0 2px 8px rgba(0,0,0,.15);backdrop-filter:blur(5px)
+  }
+  .product-info{padding:1rem;flex:1;display:flex;flex-direction:column}
+  .product-name{font-weight:bold;color:var(--secondary);margin-bottom:.3rem;font-size:1.05rem}
+  .product-type{font-size:.85rem;color:#777;margin-bottom:.5rem}
+  .product-coverage{font-size:.8rem;color:var(--secondary-light);margin-bottom:.5rem}
+  .product-price{font-size:1.4rem;color:var(--primary);font-weight:bold;margin-bottom:.8rem;margin-top:auto}
+  .add-btn{
+    width:100%;padding:.7rem;background:var(--success);color:white;border:none;border-radius:8px;
+    cursor:pointer;font-weight:bold;transition:background .2s;font-size:.95rem
+  }
+  .add-btn:hover{background:var(--success-dark)}
+  .add-btn:focus{outline:2px solid var(--accent);outline-offset:2px}
+  
+  .empty-state{
+    grid-column:1/-1;text-align:center;padding:3rem;color:#999;
+    background:white;border-radius:15px;border:2px dashed #ddd
+  }
+  .empty-state-icon{font-size:3rem;margin-bottom:.5rem}
+  
+  /* ===== CHATBOT ===== */
+  .chat-toggle{
+    position:fixed;bottom:20px;right:20px;width:65px;height:65px;border-radius:50%;
+    background:linear-gradient(135deg,var(--primary),var(--accent));color:white;border:none;
+    font-size:1.8rem;cursor:pointer;box-shadow:var(--shadow-lg);z-index:1000;
+    transition:transform .2s;display:flex;align-items:center;justify-content:center
+  }
+  .chat-toggle:hover{transform:scale(1.1)}
+  .chat-toggle:focus{outline:3px solid var(--accent);outline-offset:3px}
+  .chat-toggle .badge{
+    position:absolute;top:-5px;right:-5px;background:var(--success);color:white;
+    width:20px;height:20px;border-radius:50%;font-size:.7rem;display:flex;
+    align-items:center;justify-content:center;border:2px solid white
+  }
+  
+  .chat-window{
+    position:fixed;bottom:100px;right:20px;width:380px;height:540px;
+    background:white;border-radius:20px;box-shadow:var(--shadow-lg);
+    display:none;flex-direction:column;z-index:1000;overflow:hidden
+  }
+  .chat-window.open{display:flex;animation:slideUp .3s}
+  @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  
+  .chat-header{
+    background:linear-gradient(135deg,var(--secondary),var(--dark));color:white;
+    padding:1rem;display:flex;align-items:center;gap:.8rem
+  }
+  .chat-avatar{
+    width:42px;height:42px;background:var(--accent);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:1.4rem;
+    box-shadow:0 2px 8px rgba(0,0,0,.2)
+  }
+  .chat-header-info h3{font-size:1rem;margin:0}
+  .chat-header-info p{font-size:.75rem;opacity:.9;margin:0}
+  .chat-header-info p::before{content:'● ';color:#4ade80}
+  .chat-close{
+    margin-left:auto;background:rgba(255,255,255,.15);border:none;color:white;
+    width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;
+    display:flex;align-items:center;justify-content:center;transition:background .2s
+  }
+  .chat-close:hover{background:rgba(255,255,255,.25)}
+  
+  .chat-messages{
+    flex:1;overflow-y:auto;padding:1rem;background:#f8f9fa;
+    display:flex;flex-direction:column;gap:.8rem
+  }
+  .msg{
+    max-width:80%;padding:.7rem 1rem;border-radius:15px;font-size:.9rem;
+    line-height:1.4;animation:fadeIn .3s;word-wrap:break-word
+  }
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .msg.bot{
+    background:white;color:var(--dark);align-self:flex-start;
+    border-bottom-left-radius:4px;box-shadow:0 2px 5px rgba(0,0,0,.05)
+  }
+  .msg.user{
+    background:var(--secondary);color:white;align-self:flex-end;
+    border-bottom-right-radius:4px
+  }
+  .msg.bot strong{color:var(--primary)}
+  
+  .typing{display:flex;gap:4px;padding:.7rem 1rem;align-items:center}
+  .typing span{
+    width:8px;height:8px;background:var(--secondary-light);border-radius:50%;
+    animation:typing 1.4s infinite
+  }
+  .typing span:nth-child(2){animation-delay:.2s}
+  .typing span:nth-child(3){animation-delay:.4s}
+  @keyframes typing{
+    0%,60%,100%{transform:translateY(0);opacity:.4}
+    30%{transform:translateY(-8px);opacity:1}
+  }
+  
+  .quick-replies{display:flex;flex-wrap:wrap;gap:.4rem;padding:.5rem 1rem;background:#f8f9fa;border-top:1px solid #eee}
+  .quick-reply{
+    padding:.4rem .8rem;background:white;border:1px solid var(--secondary);color:var(--secondary);
+    border-radius:15px;font-size:.8rem;cursor:pointer;transition:all .2s
+  }
+  .quick-reply:hover,.quick-reply:focus{background:var(--secondary);color:white;outline:none}
+  
+  .chat-input{display:flex;padding:.8rem;border-top:1px solid #eee;background:white;gap:.5rem}
+  .chat-input input{
+    flex:1;padding:.6rem .9rem;border:2px solid #e0e0e0;border-radius:20px;
+    outline:none;font-size:.9rem;transition:border-color .2s
+  }
+  .chat-input input:focus{border-color:var(--secondary)}
+  .chat-input button{
+    background:var(--primary);color:white;border:none;width:42px;height:42px;border-radius:50%;
+    cursor:pointer;font-size:1.1rem;transition:background .2s;flex-shrink:0
+  }
+  .chat-input button:hover{background:var(--primary-dark)}
+  
+  /* ===== MODALES ===== */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;
+    align-items:center;justify-content:center;z-index:2000;padding:1rem;
+    backdrop-filter:blur(3px)
+  }
+  .modal-overlay.open{display:flex;animation:fadeIn .2s}
+  .modal{
+    background:white;border-radius:20px;padding:2rem;max-width:500px;width:100%;
+    max-height:85vh;overflow-y:auto;box-shadow:var(--shadow-lg);position:relative
+  }
+  .modal h2{color:var(--secondary);margin-bottom:1rem;padding-right:2rem}
+  .close-modal{
+    position:absolute;top:1rem;right:1rem;background:#f0f0f0;border:none;
+    width:36px;height:36px;border-radius:50%;font-size:1.2rem;cursor:pointer;
+    color:#666;transition:background .2s;display:flex;align-items:center;justify-content:center
+  }
+  .close-modal:hover{background:#e0e0e0}
+  
+  .cart-item{
+    display:flex;justify-content:space-between;align-items:center;padding:.8rem;
+    border-bottom:1px solid #eee;gap:.8rem
+  }
+  .cart-item-color{width:35px;height:35px;border-radius:8px;flex-shrink:0;box-shadow:0 2px 4px rgba(0,0,0,.1)}
+  .cart-item-info{flex:1;min-width:0}
+  .cart-item-name{font-weight:bold;color:var(--dark);font-size:.95rem}
+  .cart-item-price{color:var(--primary);font-size:.85rem}
+  .qty-controls{display:flex;align-items:center;gap:.3rem}
+  .qty-btn{
+    width:26px;height:26px;border:1px solid #ddd;background:white;border-radius:50%;
+    cursor:pointer;font-weight:bold;color:var(--secondary);transition:all .2s
+  }
+  .qty-btn:hover{background:var(--secondary);color:white;border-color:var(--secondary)}
+  .qty-value{min-width:24px;text-align:center;font-weight:bold}
+  
+  .cart-total{
+    font-size:1.4rem;font-weight:bold;color:var(--secondary);
+    margin-top:1rem;text-align:right;padding-top:1rem;border-top:2px solid var(--secondary)
+  }
+  .checkout-btn{
+    width:100%;padding:.9rem;background:var(--success);color:white;border:none;
+    border-radius:10px;font-size:1rem;font-weight:bold;cursor:pointer;
+    margin-top:1rem;transition:background .2s
+  }
+  .checkout-btn:hover{background:var(--success-dark)}
+  .checkout-btn:disabled{background:#ccc;cursor:not-allowed}
+  
+  /* Formulario checkout */
+  .form-group{margin-bottom:1rem}
+  .form-group label{display:block;font-weight:bold;margin-bottom:.3rem;color:var(--secondary);font-size:.9rem}
+  .form-group input,.form-group select,.form-group textarea{
+    width:100%;padding:.7rem;border:2px solid #e0e0e0;border-radius:8px;
+    font-size:.95rem;outline:none;transition:border-color .2s;font-family:inherit
+  }
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--secondary)}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+  .order-summary{background:#f8f9fa;padding:1rem;border-radius:10px;margin-bottom:1rem}
+  .order-summary-row{display:flex;justify-content:space-between;margin-bottom:.3rem;font-size:.9rem}
+  .order-summary-total{font-weight:bold;font-size:1.1rem;color:var(--secondary);border-top:1px solid #ddd;padding-top:.5rem;margin-top:.5rem}
+  
+  .success-message{text-align:center;padding:2rem 1rem}
+  .success-icon{font-size:4rem;margin-bottom:1rem;animation:bounce 1s}
+  .success-message h3{color:var(--success);margin-bottom:.5rem}
+  
+  /* ===== TOAST ===== */
+  .toast{
+    position:fixed;top:20px;right:20px;background:var(--success);color:white;
+    padding:1rem 1.5rem;border-radius:10px;z-index:3000;
+    box-shadow:var(--shadow-lg);animation:slideIn .3s;font-weight:500;
+    display:flex;align-items:center;gap:.5rem;max-width:350px
+  }
+  @keyframes slideIn{from{transform:translateX(400px)}to{transform:translateX(0)}}
+  
+  /* ===== FOOTER ===== */
+  footer{
+    text-align:center;padding:2rem;color:#777;margin-top:3rem;
+    background:white;border-top:1px solid #eee
+  }
+  footer p{margin-bottom:.3rem}
+  
+  /* ===== RESPONSIVE ===== */
+  @media(max-width:768px){
+    header{padding:1rem}
+    .logo{font-size:1.3rem}
+    .logo small{display:none}
+    nav ul{gap:.5rem}
+    nav button{padding:.4rem .6rem;font-size:.85rem}
+    .hero{padding:2rem 1rem;margin:1rem}
+    .hero h1{font-size:1.8rem}
+    .hero p{font-size:1rem}
+    .section-title{font-size:1.4rem}
+    .chat-window{
+      right:10px;left:10px;bottom:90px;width:auto;height:calc(100vh - 110px);max-width:none
+    }
+    .form-row{grid-template-columns:1fr}
+    .modal{padding:1.5rem}
+  }
+  
+  /* Accesibilidad: focus visible */
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  
+  /* Skip link */
+  .skip-link{
+    position:absolute;top:-40px;left:0;background:var(--secondary);color:white;
+    padding:.5rem 1rem;z-index:10000;transition:top .2s
+  }
+  .skip-link:focus{top:0}
+</style>
+</head>
+<body>
+
+<a href="#productos" class="skip-link">Saltar al contenido principal</a>
+
+<header>
+  <div class="logo">
+    <span>🎨</span>
+    <div>
+      PaintShop
+      <small>Tu tienda de pinturas</small>
+    </div>
+  </div>
+  <nav aria-label="Navegación principal">
+    <ul>
+      <li><button onclick="scrollToSection('productos')" aria-label="Ver productos">🖌️ Productos</button></li>
+      <li><button onclick="toggleChat()" aria-label="Abrir asistente virtual">💬 Asistente</button></li>
+      <li>
+        <button class="cart-btn" onclick="openCart()" aria-label="Carrito de compras" id="cartBtn">
+          🛒 <span class="cart-count" id="cartCount" aria-live="polite">0</span>
+        </button>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <h1 id="hero-title">Transforma tus espacios con color</h1>
+    <p>Encuentra la pintura perfecta para tu hogar. Nuestro asistente virtual <strong>Colorín</strong> te ayudará a elegir el producto ideal, calcular cantidades y recomendarte los mejores colores.</p>
+  </section>
+
+  <div class="container" id="productos">
+    <h2 class="section-title">🖌️ Nuestros productos</h2>
+    
+    <div class="search-bar">
+      <input type="search" id="searchInput" placeholder="🔍 Buscar productos..." aria-label="Buscar productos" oninput="handleSearch()">
+    </div>
+    
+    <div class="filters" role="tablist" aria-label="Filtros de productos">
+      <button class="filter-btn active" onclick="filterProducts('todos',this)" role="tab" aria-selected="true">Todos</button>
+      <button class="filter-btn" onclick="filterProducts('interior',this)" role="tab" aria-selected="false">Interior</button>
+      <button class="filter-btn" onclick="filterProducts('exterior',this)" role="tab" aria-selected="false">Exterior</button>
+      <button class="filter-btn" onclick="filterProducts('esmalte',this)" role="tab" aria-selected="false">Esmaltes</button>
+      <button class="filter-btn" onclick="filterProducts('impermeabilizante',this)" role="tab" aria-selected="false">Impermeabilizantes</button>
+    </div>
+    
+    <div class="products" id="productsGrid" role="list" aria-label="Lista de productos"></div>
+  </div>
+</main>
+
+<!-- Chatbot -->
+<button class="chat-toggle" onclick="toggleChat()" aria-label="Abrir asistente virtual Colorín" id="chatToggle">
+  💬
+  <span class="badge" id="chatBadge" style="display:none">1</span>
+</button>
+
+<div class="chat-window" id="chatWindow" role="dialog" aria-label="Chat con Colorín" aria-modal="false">
+  <div class="chat-header">
+    <div class="chat-avatar" aria-hidden="true">🤖</div>
+    <div class="chat-header-info">
+      <h3>Colorín</h3>
+      <p>Asistente virtual</p>
+    </div>
+    <button class="chat-close" onclick="toggleChat()" aria-label="Cerrar chat">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages" aria-live="polite" aria-atomic="false"></div>
+  <div class="quick-replies" id="quickReplies" role="group" aria-label="Respuestas rápidas"></div>
+  <form class="chat-input" onsubmit="event.preventDefault();sendMessage()">
+    <input type="text" id="chatInput" placeholder="Escribe tu pregunta..." aria-label="Mensaje" autocomplete="off">
+    <button type="submit" aria-label="Enviar mensaje">➤</button>
+  </form>
+</div>
+
+<!-- Modal Carrito -->
+<div class="modal-overlay" id="cartModal" role="dialog" aria-label="Carrito de compras" aria-modal="true">
+  <div class="modal">
+    <button class="close-modal" onclick="closeCart()" aria-label="Cerrar carrito">✕</button>
+    <h2 id="cartTitle">🛒 Tu carrito</h2>
+    <div id="cartItems"></div>
+    <div class="cart-total" id="cartTotal">Total: $0</div>
+    <button class="checkout-btn" onclick="openCheckout()" id="checkoutBtn">Finalizar compra</button>
+  </div>
+</div>
+
+<!-- Modal Checkout -->
+<div class="modal-overlay" id="checkoutModal" role="dialog" aria-label="Finalizar compra" aria-modal="true">
+  <div class="modal">
+    <button class="close-modal" onclick="closeCheckout()" aria-label="Cerrar">✕</button>
+    <h2>📦 Finalizar compra</h2>
+    <div id="checkoutContent">
+      <div class="order-summary" id="orderSummary"></div>
+      <form id="checkoutForm" onsubmit="event.preventDefault();submitOrder()">
+        <div class="form-group">
+          <label for="custName">Nombre completo *</label>
+          <input type="text" id="custName" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="custEmail">Email *</label>
+            <input type="email" id="custEmail" required>
+          </div>
+          <div class="form-group">
+            <label for="custPhone">Teléfono *</label>
+            <input type="tel" id="custPhone" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="custAddress">Dirección de entrega *</label>
+          <textarea id="custAddress" rows="2" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="payMethod">Método de pago</label>
+          <select id="payMethod">
+            <option value="cash">💵 Efectivo al entregar</option>
+            <option value="transfer">🏦 Transferencia bancaria</option>
+            <option value="card">💳 Tarjeta (simulado)</option>
+          </select>
+        </div>
+        <button type="submit" class="checkout-btn">Confirmar pedido</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p><strong>🎨 PaintShop</strong> - Tu tienda de pinturas de confianza</p>
+  <p>© 2026 - Todos los derechos reservados</p>
+</footer>
+
+<script>
+// ============ BASE DE DATOS ============
+const products = [
+  {id:1,name:"Blanco Nieve",type:"interior",category:"Látex",color:"#fafafa",colorDark:"#e0e0e0",price:45,coverage:35,hex:"#FAFAFA"},
+  {id:2,name:"Azul Cielo",type:"interior",category:"Látex",color:"#87ceeb",colorDark:"#5fb3d4",price:48,coverage:35,hex:"#87CEEB"},
+  {id:3,name:"Rojo Pasión",type:"interior",category:"Látex",color:"#e63946",colorDark:"#c1121f",price:52,coverage:35,hex:"#E63946"},
+  {id:4,name:"Verde Bosque",type:"exterior",category:"Acrílica",color:"#2d6a4f",colorDark:"#1b4332",price:65,coverage:30,hex:"#2D6A4F"},
+  {id:5,name:"Amarillo Sol",type:"interior",category:"Látex",color:"#ffd60a",colorDark:"#e6b800",price:50,coverage:35,hex:"#FFD60A"},
+  {id:6,name:"Gris Perla",type:"interior",category:"Látex",color:"#adb5bd",colorDark:"#8a939c",price:47,coverage:35,hex:"#ADB5BD"},
+  {id:7,name:"Esmalte Negro",type:"esmalte",category:"Esmalte sintético",color:"#212529",colorDark:"#000000",price:72,coverage:25,hex:"#212529"},
+  {id:8,name:"Esmalte Blanco",type:"esmalte",category:"Esmalte sintético",color:"#f8f9fa",colorDark:"#dee2e6",price:70,coverage:25,hex:"#F8F9FA"},
+  {id:9,name:"Terracota",type:"exterior",category:"Acrílica",color:"#c97b63",colorDark:"#a85d47",price:68,coverage:30,hex:"#C97B63"},
+  {id:10,name:"Impermeabilizante",type:"impermeabilizante",category:"Impermeabilizante",color:"#a8dadc",colorDark:"#7fb8bc",price:95,coverage:20,hex:"#A8DADC"},
+  {id:11,name:"Rosa Pastel",type:"interior",category:"Látex",color:"#ffb3c1",colorDark:"#ff8fa3",price:49,coverage:35,hex:"#FFB3C1"},
+  {id:12,name:"Azul Marino",type:"exterior",category:"Acrílica",color:"#1d3557",colorDark:"#0d1f35",price:66,coverage:30,hex:"#1D3557"}
+];
+
+let cart = [];
+let currentFilter = 'todos';
+let currentSearch = '';
+
+// ============ PERSISTENCIA ============
+function saveCart(){
+  try{ localStorage.setItem('paintshop_cart', JSON.stringify(cart)); }catch(e){}
+}
+function loadCart(){
+  try{
+    const saved = localStorage.getItem('paintshop_cart');
+    if(saved) cart = JSON.parse(saved);
+  }catch(e){ cart = []; }
+}
+
+// ============ RENDERIZAR PRODUCTOS ============
+function renderProducts(){
+  const grid = document.getElementById('productsGrid');
+  let filtered = currentFilter==='todos' ? [...products] : products.filter(p=>p.type===currentFilter);
+  
+  if(currentSearch){
+    const s = currentSearch.toLowerCase();
+    filtered = filtered.filter(p=>
+      p.name.toLowerCase().includes(s) ||
+      p.category.toLowerCase().includes(s) ||
+      p.type.toLowerCase().includes(s)
+    );
+  }
+  
+  if(filtered.length===0){
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">🔍</div>
+        <h3>No encontramos productos</h3>
+        <p>Prueba con otros filtros o términos de búsqueda</p>
+      </div>`;
+    return;
+  }
+  
+  grid.innerHTML = filtered.map(p=>`
+    <article class="product" role="listitem">
+      <div class="product-color" style="background:linear-gradient(135deg,${p.color} 0%,${p.colorDark} 100%)">
+        <span class="color-badge" style="color:${p.colorDark}">${p.hex}</span>
+      </div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-type">${p.category} • 1 Galón</div>
+        <div class="product-coverage">📏 Rinde ${p.coverage} m²</div>
+        <div class="product-price">$${p.price}</div>
+        <button class="add-btn" onclick="addToCart(${p.id})" aria-label="Agregar ${p.name} al carrito">
+          Agregar al carrito
+        </button>
+      </div>
+    </article>
+  `).join('');
+}
+
+function filterProducts(type,btn){
+  currentFilter = type;
+  document.querySelectorAll('.filter-btn').forEach(b=>{
+    b.classList.remove('active');
+    b.setAttribute('aria-selected','false');
+  });
+  btn.classList.add('active');
+  btn.setAttribute('aria-selected','true');
+  renderProducts();
+}
+
+function handleSearch(){
+  currentSearch = document.getElementById('searchInput').value;
+  renderProducts();
+}
+
+// ============ CARRITO ============
+function addToCart(id){
+  const p = products.find(x=>x.id===id);
+  const existing = cart.find(x=>x.id===id);
+  if(existing) existing.qty++;
+  else cart.push({...p,qty:1});
+  updateCart();
+  saveCart();
+  showToast(`✅ ${p.name} agregado`);
+  animateCartBtn();
+}
+
+function removeFromCart(id){
+  cart = cart.filter(x=>x.id!==id);
+  updateCart();
+  saveCart();
+  renderCartItems();
+}
+
+function changeQty(id,delta){
+  const item = cart.find(x=>x.id===id);
+  if(!item) return;
+  item.qty += delta;
+  if(item.qty<=0) cart = cart.filter(x=>x.id!==id);
+  updateCart();
+  saveCart();
+  renderCartItems();
+}
+
+function updateCart(){
+  const count = cart.reduce((s,i)=>s+i.qty,0);
+  document.getElementById('cartCount').textContent = count;
+  document.getElementById('cartBtn').setAttribute('aria-label',`Carrito de compras, ${count} productos`);
+}
+
+function animateCartBtn(){
+  const btn = document.getElementById('cartBtn');
+  btn.classList.remove('bounce');
+  void btn.offsetWidth; // forzar reflow
+  btn.classList.add('bounce');
+}
+
+function openCart(){
+  renderCartItems();
+  document.getElementById('cartModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCart(){
+  document.getElementById('cartModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function renderCartItems(){
+  const container = document.getElementById('cartItems');
+  const checkoutBtn = document.getElementById('checkoutBtn');
+  
+  if(cart.length===0){
+    container.innerHTML = '<p style="text-align:center;color:#999;padding:2rem">Tu carrito está vacío 🛒</p>';
+    document.getElementById('cartTotal').textContent = 'Total: $0';
+    checkoutBtn.disabled = true;
+    return;
+  }
+  
+  checkoutBtn.disabled = false;
+  container.innerHTML = cart.map(i=>`
+    <div class="cart-item">
+      <div class="cart-item-color" style="background:linear-gradient(135deg,${i.color},${i.colorDark})"></div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${i.name}</div>
+        <div class="cart-item-price">$${i.price} c/u • Subtotal: $${i.price*i.qty}</div>
+      </div>
+      <div class="qty-controls">
+        <button class="qty-btn" onclick="changeQty(${i.id},-1)" aria-label="Reducir cantidad">−</button>
+        <span class="qty-value">${i.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${i.id},1)" aria-label="Aumentar cantidad">+</button>
+      </div>
+    </div>
+  `).join('');
+  
+  const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  document.getElementById('cartTotal').textContent = `Total: $${total}`;
+}
+
+// ============ CHECKOUT ============
+function openCheckout(){
+  if(cart.length===0){ showToast('⚠️ Tu carrito está vacío'); return; }
+  closeCart();
+  
+  const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const shipping = total>=150 ? 0 : 15;
+  const grandTotal = total + shipping;
+  
+  document.getElementById('orderSummary').innerHTML = `
+    <h3 style="margin-bottom:.5rem;color:var(--secondary)">Resumen del pedido</h3>
+    ${cart.map(i=>`
+      <div class="order-summary-row">
+        <span>${i.name} x${i.qty}</span>
+        <span>$${i.price*i.qty}</span>
+      </div>
+    `).join('')}
+    <div class="order-summary-row">
+      <span>Subtotal</span><span>$${total}</span>
+    </div>
+    <div class="order-summary-row">
+      <span>Envío ${total>=150?'🎉 ¡GRATIS!':''}</span>
+      <span>${shipping===0?'$0':'$'+shipping}</span>
+    </div>
+    <div class="order-summary-row order-summary-total">
+      <span>Total</span><span>$${grandTotal}</span>
+    </div>
+  `;
+  
+  document.getElementById('checkoutModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCheckout(){
+  document.getElementById('checkoutModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function submitOrder(){
+  const form = document.getElementById('checkoutForm');
+  if(!form.checkValidity()){ form.reportValidity(); return; }
+  
+  const orderNum = 'PS-' + Date.now().toString().slice(-6);
+  const name = document.getElementById('custName').value;
+  
+  document.getElementById('checkoutContent').innerHTML = `
+    <div class="success-message">
+      <div class="success-icon">✅</div>
+      <h3>¡Pedido confirmado!</h3>
+      <p><strong>${name}</strong>, gracias por tu compra.</p>
+      <p style="margin:.8rem 0">Número de orden: <strong style="color:var(--primary)">${orderNum}</strong></p>
+      <p style="color:#666;font-size:.9rem">Te enviaremos un email con los detalles y coordinaremos la entrega en las próximas 24-48 horas.</p>
+      <button class="checkout-btn" onclick="finishOrder()" style="margin-top:1.5rem">Volver a la tienda</button>
+    </div>
+  `;
+  
+  cart = [];
+  updateCart();
+  saveCart();
+}
+
+function finishOrder(){
+  closeCheckout();
+  // Resetear formulario
+  setTimeout(()=>{
+    document.getElementById('checkoutContent').innerHTML = `
+      <div class="order-summary" id="orderSummary"></div>
+      <form id="checkoutForm" onsubmit="event.preventDefault();submitOrder()">
+        <div class="form-group"><label for="custName">Nombre completo *</label><input type="text" id="custName" required></div>
+        <div class="form-row">
+          <div class="form-group"><label for="custEmail">Email *</label><input type="email" id="custEmail" required></div>
+          <div class="form-group"><label for="custPhone">Teléfono *</label><input type="tel" id="custPhone" required></div>
+        </div>
+        <div class="form-group"><label for="custAddress">Dirección de entrega *</label><textarea id="custAddress" rows="2" required></textarea></div>
+        <div class="form-group">
+          <label for="payMethod">Método de pago</label>
+          <select id="payMethod">
+            <option value="cash">💵 Efectivo al entregar</option>
+            <option value="transfer">🏦 Transferencia bancaria</option>
+            <option value="card">💳 Tarjeta (simulado)</option>
+          </select>
+        </div>
+        <button type="submit" class="checkout-btn">Confirmar pedido</button>
+      </form>
+    `;
+  },300);
+}
+
+// ============ TOAST ============
+function showToast(msg){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.setAttribute('role','alert');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{
+    t.style.animation = 'slideIn .3s reverse';
+    setTimeout(()=>t.remove(),300);
+  },2500);
+}
+
+function scrollToSection(id){
+  document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+
+// ============ ASISTENTE VIRTUAL ============
+const chatWindow = document.getElementById('chatWindow');
+const chatMessages = document.getElementById('chatMessages');
+const quickRepliesDiv = document.getElementById('quickReplies');
+let chatOpened = false;
+
+function toggleChat(){
+  chatWindow.classList.toggle('open');
+  document.getElementById('chatBadge').style.display = 'none';
+  
+  if(chatWindow.classList.contains('open') && !chatOpened){
+    chatOpened = true;
+    setTimeout(()=>{
+      showTyping();
+      setTimeout(()=>{
+        hideTyping();
+        addBotMessage("¡Hola! 👋 Soy <strong>Colorín</strong>, tu asistente virtual de PaintShop. ¿En qué puedo ayudarte hoy?");
+        showQuickReplies(['¿Qué tipo de pintura necesito?','¿Cuánta pintura necesito?','Recomiéndame un color','Ver productos']);
+      },800);
+    },300);
+  }
+}
+
+function showTyping(){
+  hideTyping();
+  const div = document.createElement('div');
+  div.className = 'msg bot typing';
+  div.id = 'typingIndicator';
+  div.setAttribute('aria-label','Colorín está escribiendo');
+  div.innerHTML = '<span></span><span></span><span></span>';
+  chatMessages.appendChild(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function hideTyping(){
+  document.getElementById('typingIndicator')?.remove();
+}
+
+function addBotMessage(html){
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  div.innerHTML = html;
+  chatMessages.appendChild(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function addUserMessage(text){
+  const div = document.createElement('div');
+  div.className = 'msg user';
+  div.textContent = text;
+  chatMessages.appendChild(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function showQuickReplies(options){
+  quickRepliesDiv.innerHTML = options.map(o=>
+    `<button class="quick-reply" onclick="handleQuickReply('${o.replace(/'/g,"\\'")}')">${o}</button>`
+  ).join('');
+}
+
+function handleQuickReply(text){
+  document.getElementById('chatInput').value = text;
+  sendMessage();
+}
+
+function sendMessage(){
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if(!text) return;
+  addUserMessage(text);
+  input.value = '';
+  quickRepliesDiv.innerHTML = '';
+  showTyping();
+  setTimeout(()=>{
+    hideTyping();
+    processMessage(text);
+  },700 + Math.random()*500);
+}
+
+function processMessage(text){
+  const t = text.toLowerCase();
+  
+  // Saludos
+  if(/^(hola|buenos|buenas|hey|hi|saludos)/.test(t)){
+    addBotMessage("¡Hola! 😊 ¿Buscas pintar algún espacio en especial? Cuéntame y te ayudo.");
+    showQuickReplies(['Pintar mi sala','Pintar exterior','Ver catálogo']);
+    return;
+  }
+  
+  // Tipos de pintura
+  if(t.includes('tipo') || t.includes('que pintura') || t.includes('cual pintura')){
+    addBotMessage("Tenemos varios tipos según tu necesidad:<br><br>🏠 <strong>Látex para interiores:</strong> ideal para salas y dormitorios, secado rápido.<br>🌧️ <strong>Acrílica para exteriores:</strong> resistente al sol y lluvia.<br>🪵 <strong>Esmalte sintético:</strong> para madera y metal.<br>💧 <strong>Impermeabilizante:</strong> para techos y zonas húmedas.<br><br>¿Cuál te interesa?");
+    showQuickReplies(['Interior','Exterior','Esmalte','Impermeabilizante']);
+    return;
+  }
+  
+  // Recomendación por habitación
+  if(t.includes('sala') || t.includes('living') || t.includes('comedor')){
+    addBotMessage("Para la sala te recomiendo tonos cálidos y neutros: <strong>Gris Perla</strong>, <strong>Blanco Nieve</strong> o <strong>Rosa Pastel</strong>. El látex es perfecto, rinde 35 m² por galón. 🛋️");
+    showQuickReplies(['Ver productos sala','Calcular cantidad','Otras habitaciones']);
+    return;
+  }
+  if(t.includes('dormitorio') || t.includes('habitacion') || t.includes('cuarto')){
+    addBotMessage("Para el dormitorio sugiero colores relajantes: <strong>Azul Cielo</strong>, <strong>Verde Bosque</strong> suave o <strong>Gris Perla</strong>. El látex interior es ideal. 😴");
+    showQuickReplies(['Ver productos','Calcular cantidad']);
+    return;
+  }
+  if(t.includes('cocina')){
+    addBotMessage("Para la cocina usa pintura lavable de <strong>látex satinado</strong>. Colores recomendados: <strong>Amarillo Sol</strong> (estimula el apetito) o <strong>Blanco Nieve</strong> para amplitud. 🍳");
+    showQuickReplies(['Ver productos','Calcular cantidad']);
+    return;
+  }
+  if(t.includes('baño')){
+    addBotMessage("Para baños necesitas pintura <strong>antihumedad</strong> o <strong>impermeabilizante</strong>. Te recomiendo tonos frescos como <strong>Azul Cielo</strong>. 💧");
+    showQuickReplies(['Ver impermeabilizante','Calcular cantidad']);
+    return;
+  }
+  if(t.includes('exterior') || t.includes('fachada') || t.includes('jardin') || t.includes('jardín')){
+    addBotMessage("Para exteriores usa <strong>acrílica exterior</strong>, resiste sol y lluvia. Colores populares: <strong>Verde Bosque</strong>, <strong>Terracota</strong> o <strong>Azul Marino</strong>. 🌳");
+    showQuickReplies(['Ver exteriores','Calcular cantidad']);
+    return;
+  }
+  
+  // Calcular cantidad - detectar palabras clave primero
+  if(t.includes('cuanto') || t.includes('cantidad') || t.includes('calcular') || t.includes('litros') || t.includes('galones') || t.includes('necesito') || t.includes('cuanta')){
+    // Si ya mencionó el área en el mismo mensaje, calcular directamente
+    const calcMatch = t.match(/(\d+(?:[.,]\d+)?)\s*x\s*(\d+(?:[.,]\d+)?)/);
+    const areaMatch = t.match(/(\d+(?:[.,]\d+)?)\s*(?:m2|m²|metros)/);
+    if(calcMatch){
+      const w = parseFloat(calcMatch[1].replace(',','.'));
+      const h = parseFloat(calcMatch[2].replace(',','.'));
+      calculatePaint(w*h, detectPaintType(t));
+      return;
+    }
+    if(areaMatch){
+      const area = parseFloat(areaMatch[1].replace(',','.'));
+      calculatePaint(area, detectPaintType(t));
+      return;
+    }
+    addBotMessage("¡Te ayudo a calcular! 📏 Dime las dimensiones del área:<br><br>📐 <strong>Ancho x Alto</strong> (en metros)<br>Ejemplo: <em>4x3</em> para una pared de 4m de ancho por 3m de alto.<br><br>O escribe el área total en m².<br><br>También puedes decirme el tipo: <em>\"necesito 20m² para exterior\"</em>");
+    showQuickReplies(['Pared 4x3','Habitación 12m²','Fachada 30m²']);
+    return;
+  }
+  
+  // Parsear cálculo (formato: 4x3 o 12m2)
+  const calcMatch = t.match(/(\d+(?:[.,]\d+)?)\s*x\s*(\d+(?:[.,]\d+)?)/);
+  const areaMatch = t.match(/(\d+(?:[.,]\d+)?)\s*(?:m2|m²|metros)/);
+  
+  if(calcMatch){
+    const w = parseFloat(calcMatch[1].replace(',','.'));
+    const h = parseFloat(calcMatch[2].replace(',','.'));
+    calculatePaint(w*h, detectPaintType(t));
+    return;
+  }
+  if(areaMatch){
+    const area = parseFloat(areaMatch[1].replace(',','.'));
+    calculatePaint(area, detectPaintType(t));
+    return;
+  }
+  
+  // Recomendación de color
+  if(t.includes('color') || t.includes('recomiend') || t.includes('sugiere') || t.includes('combina')){
+    addBotMessage("¡Me encanta elegir colores! 🎨 Depende del ambiente que busques:<br><br>✨ <strong>Amplitud:</strong> Blanco Nieve, Gris Perla<br>🌿 <strong>Relajación:</strong> Azul Cielo, Verde Bosque<br>🔥 <strong>Energía:</strong> Rojo Pasión, Amarillo Sol<br>🏡 <strong>Cálido:</strong> Terracota, Rosa Pastel<br><br>¿Qué sensación quieres lograr?");
+    showQuickReplies(['Amplitud','Relajación','Energía','Calidez']);
+    return;
+  }
+  
+  if(t.includes('amplitud') || t.includes('amplio') || t.includes('grande')){
+    addBotMessage("Para sensación de amplitud usa tonos claros: <strong>Blanco Nieve</strong> ($45) o <strong>Gris Perla</strong> ($47). Los colores claros reflejan la luz y hacen los espacios más grandes. ✨");
+    showQuickReplies(['Ver productos','Calcular cantidad']);
+    return;
+  }
+  if(t.includes('relaj') || t.includes('tranquil') || t.includes('calma')){
+    addBotMessage("Para relajarte te recomiendo: <strong>Azul Cielo</strong> ($48) o <strong>Verde Bosque</strong> ($65). Son colores que reducen el estrés. 🌿");
+    showQuickReplies(['Ver productos','Calcular cantidad']);
+    return;
+  }
+  if(t.includes('energ') || t.includes('vibrante') || t.includes('alegre')){
+    addBotMessage("Para energía: <strong>Rojo Pasión</strong> ($52) o <strong>Amarillo Sol</strong> ($50). ¡Perfectos para espacios creativos! ⚡");
+    showQuickReplies(['Ver productos','Calcular cantidad']);
+    return;
+  }
+  if(t.includes('calid') || t.includes('calor') || t.includes('acogedor')){
+    addBotMessage("Para calidez: <strong>Terracota</strong> ($68) o <strong>Rosa Pastel</strong> ($49). Crean ambientes acogedores. 🏡");
+    showQuickReplies(['Ver productos','Calcular cantidad']);
+    return;
+  }
+  
+  // Ver productos
+  if(t.includes('producto') || t.includes('catalogo') || t.includes('catálogo') || t.includes('ver')){
+    addBotMessage("Aquí tienes nuestros productos destacados. Puedes filtrar por tipo abajo 👇");
+    showQuickReplies(['Interior','Exterior','Esmalte','Impermeabilizante']);
+    scrollToSection('productos');
+    return;
+  }
+  
+  // Precios
+  if(t.includes('precio') || t.includes('cuesta') || t.includes('vale') || t.includes('costo')){
+    addBotMessage("Nuestros precios por galón:<br>🏠 Látex interior: <strong>$45-$52</strong><br>🌧️ Acrílica exterior: <strong>$65-$68</strong><br>🪵 Esmalte: <strong>$70-$72</strong><br>💧 Impermeabilizante: <strong>$95</strong><br><br>¿Te interesa alguno en especial?");
+    showQuickReplies(['Ver productos','Calcular cantidad']);
+    return;
+  }
+  
+  // Envío / entrega
+  if(t.includes('envio') || t.includes('envío') || t.includes('entrega') || t.includes('domicilio')){
+    addBotMessage("🚚 Hacemos envíos a domicilio. <strong>Envío gratis</strong> en compras mayores a $150. Tiempo de entrega: 24-48 horas en tu ciudad.");
+    showQuickReplies(['Ver productos','Finalizar compra']);
+    return;
+  }
+  
+  // Horario
+  if(t.includes('horario') || t.includes('hora') || t.includes('abren') || t.includes('atienden')){
+    addBotMessage("🕐 Nuestro horario es:<br>Lunes a Viernes: 8:00 - 19:00<br>Sábados: 9:00 - 14:00<br>Domingos: cerrado<br><br>¡Pero el asistente virtual está disponible 24/7! 😊");
+    return;
+  }
+  
+  // Gracias
+  if(t.includes('gracias') || t.includes('thanks')){
+    addBotMessage("¡De nada! 😊 Fue un placer ayudarte. Si tienes más preguntas, aquí estaré. ¡Feliz pintura! 🎨");
+    showQuickReplies(['Ver productos','Calcular cantidad']);
+    return;
+  }
+  
+  // Despedida
+  if(t.includes('adios') || t.includes('adiós') || t.includes('chao') || t.includes('bye')){
+    addBotMessage("¡Hasta pronto! 👋 Vuelve cuando necesites asesoría. ¡Que tus proyectos queden increíbles! 🎨");
+    return;
+  }
+  
+  // Cobertura / rendimiento
+  if(t.includes('rinde') || t.includes('cobertura') || t.includes('rendimiento')){
+    addBotMessage("📊 Rendimiento por galón:<br>• Látex interior: <strong>35 m²</strong><br>• Acrílica exterior: <strong>30 m²</strong><br>• Esmalte: <strong>25 m²</strong><br>• Impermeabilizante: <strong>20 m²</strong><br><br>Recuerda que generalmente se necesitan 2 manos.");
+    showQuickReplies(['Calcular cantidad','Ver productos']);
+    return;
+  }
+  
+  // Default
+  addBotMessage("Mmm, no entendí del todo 🤔 Pero puedo ayudarte con:<br>• Tipos de pintura<br>• Recomendaciones por habitación<br>• Cálculo de cantidad<br>• Recomendación de colores<br>• Precios y envíos<br><br>¿Sobre qué quieres saber?");
+  showQuickReplies(['Tipos de pintura','Recomendar color','Calcular cantidad','Ver productos']);
+}
+
+// Detectar tipo de pintura por palabras clave
+function detectPaintType(text){
+  const t = text.toLowerCase();
+  if(t.includes('exterior') || t.includes('fachada') || t.includes('jardin') || t.includes('jardín')) return 'exterior';
+  if(t.includes('esmalte') || t.includes('metal') || t.includes('madera') || t.includes('puerta') || t.includes('ventana')) return 'esmalte';
+  if(t.includes('techo') || t.includes('humedad') || t.includes('lluvia') || t.includes('agua') || t.includes('impermeab')) return 'impermeabilizante';
+  return 'interior';
+}
+
+function calculatePaint(area, type='interior'){
+  // Validar área razonable
+  if(area<=0 || isNaN(area)){
+    addBotMessage("⚠️ El área debe ser un número mayor a 0. ¿Puedes darme las medidas nuevamente?");
+    showQuickReplies(['Pared 4x3','Habitación 12m²']);
+    return;
+  }
+  if(area>10000){
+    addBotMessage(`⚠️ ${area} m² parece demasiado grande. ¿Seguro que las medidas son correctas? Si es un proyecto muy grande, te recomiendo contactarnos directamente para una cotización especial.`);
+    showQuickReplies(['Sí, es correcto','Me equivoqué']);
+    return;
+  }
+  
+  const types = {
+    interior: {coverage:35, price:47, name:'Látex interior', emoji:'🏠'},
+    exterior: {coverage:30, price:66, name:'Acrílica exterior', emoji:'🌧️'},
+    esmalte: {coverage:25, price:71, name:'Esmalte', emoji:'🪵'},
+    impermeabilizante: {coverage:20, price:95, name:'Impermeabilizante', emoji:'💧'}
+  };
+  
+  const t = types[type];
+  const coats = 2;
+  const gallons = Math.ceil((area * coats) / t.coverage);
+  const price = gallons * t.price;
+  
+  addBotMessage(`${t.emoji} <strong>Cálculo para ${area} m² (${t.name}):</strong><br><br>Considerando 2 manos de pintura (recomendado):<br>🎨 Necesitas: <strong>${gallons} galón(es)</strong><br>💰 Costo aprox.: <strong>$${price}</strong><br>📏 Rendimiento: ${t.coverage} m²/galón<br><br>¿Te gustaría agregarlo al carrito?`);
+  showQuickReplies(['Agregar al carrito','Calcular otra área','Ver productos']);
+}
+
+// ============ INICIALIZACIÓN ============
+document.addEventListener('DOMContentLoaded',()=>{
+  loadCart();
+  updateCart();
+  renderProducts();
+  
+  // Mostrar badge de notificación en chat después de 3s
+  setTimeout(()=>{
+    if(!chatOpened){
+      document.getElementById('chatBadge').style.display = 'flex';
+    }
+  },3000);
+  
+  // Cerrar modales con ESC
+  document.addEventListener('keydown',(e)=>{
+    if(e.key==='Escape'){
+      if(document.getElementById('checkoutModal').classList.contains('open')) closeCheckout();
+      else if(document.getElementById('cartModal').classList.contains('open')) closeCart();
+      else if(chatWindow.classList.contains('open')) toggleChat();
+    }
+  });
+  
+  // Cerrar modales al hacer clic fuera
+  document.getElementById('cartModal').addEventListener('click',(e)=>{
+    if(e.target.id==='cartModal') closeCart();
+  });
+  document.getElementById('checkoutModal').addEventListener('click',(e)=>{
+    if(e.target.id==='checkoutModal') closeCheckout();
+  });
+});
+</script>
+</body>
+</html>
